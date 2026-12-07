@@ -299,7 +299,10 @@ function validateQualityWorkflow(workflow) {
   assert.deepEqual(Object.keys(workflow.jobs), ['check'])
   const job = workflow.jobs.check
   assert.deepEqual(job.strategy?.matrix?.node, [24, 26])
-  assert.equal(job['runs-on'], 'ubuntu-24.04')
+  assert.equal(
+    job['runs-on'],
+    "${{ vars.NIPE_OSS_CI_RUNNER || 'ubuntu-24.04' }}",
+  )
   assert.ok(job['timeout-minutes'] <= 30)
   const setupNode = stepsFor(job).find((step) =>
     step.uses?.startsWith('actions/setup-node@'),
@@ -320,7 +323,10 @@ function validateBrowserWorkflow(workflow) {
 
   for (const browser of ['chromium', 'firefox', 'webkit']) {
     const job = workflow.jobs[browser]
-    assert.equal(job['runs-on'], 'ubuntu-24.04')
+    assert.equal(
+      job['runs-on'],
+      "${{ vars.NIPE_OSS_CI_RUNNER || 'ubuntu-24.04' }}",
+    )
     assert.ok(job['timeout-minutes'] <= 30)
     const commands = runCommands(job)
     assert.ok(commands.includes('npm ci'))
