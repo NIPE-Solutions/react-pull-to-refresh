@@ -4,6 +4,12 @@ All notable changes follow Keep a Changelog.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-07
+
+### Fixed
+
+- Allow Node.js 26 to install the package with strict engine checks and verify React 18 and 19 consumers on Node.js 24 and 26.
+
 ## [1.0.0] - 2026-09-29
 
 ### Added

@@ -1,6 +1,6 @@
 {
   "name": "@nipe-solutions/react-pull-to-refresh",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Accessible, native-feeling pull-to-refresh for React.",
   "license": "MIT",
   "repository": {

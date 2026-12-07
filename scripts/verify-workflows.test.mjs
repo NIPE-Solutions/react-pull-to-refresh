@@ -45,7 +45,7 @@ test('repository metadata satisfies the stable release policy', async () => {
 
   assert.deepEqual(validateReleaseMetadata(packageJson, changelog), {
     name: stablePackage.name,
-    version: '1.0.0',
+    version: packageJson.version,
     channel: 'latest',
   })
 })
@@ -247,10 +247,7 @@ test('release workflow validator rejects weakened trust boundaries', async () =>
     },
     (copy) => {
       const finalStep = copy.jobs.publish.steps.at(-1)
-      finalStep.run = finalStep.run.replace(
-        releaseTarball,
-        'nipe-solutions-react-pull-to-refresh-1.0.1.tgz',
-      )
+      finalStep.run = finalStep.run.replace('${GITHUB_REF_NAME#v}', '1.0.0')
     },
   ]
 
@@ -434,7 +431,11 @@ function validateReleaseWorkflow(workflow) {
     '${{ needs.verify.outputs.channel }}',
   )
   assert.match(finalStep.run, /RELEASE_CHANNEL" != "latest"/)
-  assert.match(finalStep.run, new RegExp(releaseTarball.replaceAll('.', '\\.')))
+  assert.ok(
+    finalStep.run.includes(
+      'expected_tarball="nipe-solutions-react-pull-to-refresh-${GITHUB_REF_NAME#v}.tgz"',
+    ),
+  )
   assert.match(finalStep.run, /sha512sum --check --strict/)
   assert.match(finalStep.run, /manifests=\(\*\.sha512\)/)
   assert.match(finalStep.run, /\$\{#manifests\[@\]\} != 1/)
