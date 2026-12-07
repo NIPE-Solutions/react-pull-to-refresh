@@ -45,7 +45,7 @@ test('repository metadata satisfies the stable release policy', async () => {
 
   assert.deepEqual(validateReleaseMetadata(packageJson, changelog), {
     name: stablePackage.name,
-    version: '1.0.0',
+    version: packageJson.version,
     channel: 'latest',
   })
 })
@@ -247,10 +247,7 @@ test('release workflow validator rejects weakened trust boundaries', async () =>
     },
     (copy) => {
       const finalStep = copy.jobs.publish.steps.at(-1)
-      finalStep.run = finalStep.run.replace(
-        releaseTarball,
-        'nipe-solutions-react-pull-to-refresh-1.0.1.tgz',
-      )
+      finalStep.run = finalStep.run.replace('${GITHUB_REF_NAME#v}', '1.0.0')
     },
   ]
 
@@ -302,7 +299,10 @@ function validateQualityWorkflow(workflow) {
   assert.deepEqual(Object.keys(workflow.jobs), ['check'])
   const job = workflow.jobs.check
   assert.deepEqual(job.strategy?.matrix?.node, [24, 26])
-  assert.equal(job['runs-on'], 'ubuntu-24.04')
+  assert.equal(
+    job['runs-on'],
+    "${{ vars.NIPE_OSS_CI_RUNNER || 'ubuntu-24.04' }}",
+  )
   assert.ok(job['timeout-minutes'] <= 30)
   const setupNode = stepsFor(job).find((step) =>
     step.uses?.startsWith('actions/setup-node@'),
@@ -323,7 +323,10 @@ function validateBrowserWorkflow(workflow) {
 
   for (const browser of ['chromium', 'firefox', 'webkit']) {
     const job = workflow.jobs[browser]
-    assert.equal(job['runs-on'], 'ubuntu-24.04')
+    assert.equal(
+      job['runs-on'],
+      "${{ vars.NIPE_OSS_CI_RUNNER || 'ubuntu-24.04' }}",
+    )
     assert.ok(job['timeout-minutes'] <= 30)
     const commands = runCommands(job)
     assert.ok(commands.includes('npm ci'))
@@ -434,7 +437,11 @@ function validateReleaseWorkflow(workflow) {
     '${{ needs.verify.outputs.channel }}',
   )
   assert.match(finalStep.run, /RELEASE_CHANNEL" != "latest"/)
-  assert.match(finalStep.run, new RegExp(releaseTarball.replaceAll('.', '\\.')))
+  assert.ok(
+    finalStep.run.includes(
+      'expected_tarball="nipe-solutions-react-pull-to-refresh-${GITHUB_REF_NAME#v}.tgz"',
+    ),
+  )
   assert.match(finalStep.run, /sha512sum --check --strict/)
   assert.match(finalStep.run, /manifests=\(\*\.sha512\)/)
   assert.match(finalStep.run, /\$\{#manifests\[@\]\} != 1/)

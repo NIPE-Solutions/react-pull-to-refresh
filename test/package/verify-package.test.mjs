@@ -6,6 +6,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { promisify } from 'node:util'
 import test from 'node:test'
+import { validateReleaseMetadata } from '../../scripts/verify-release.mjs'
 
 const execFileAsync = promisify(execFile)
 const repositoryRoot = path.resolve(import.meta.dirname, '../..')
@@ -19,9 +20,8 @@ test('package metadata exposes the stable release identity', async () => {
     'utf8',
   )
 
-  assert.equal(packageJson.version, '1.0.0')
-  assert.equal(packageJson.publishConfig.tag, 'latest')
-  assert.match(changelog, /^## \[1\.0\.0\] - 2026-09-29$/m)
+  const release = validateReleaseMetadata(packageJson, changelog)
+  assert.equal(release.channel, 'latest')
 })
 
 test('packed file allowlist rejects an unexpected dist file', async () => {
