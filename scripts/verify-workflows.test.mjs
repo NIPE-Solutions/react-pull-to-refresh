@@ -301,12 +301,13 @@ function validateQualityWorkflow(workflow) {
   assert.equal(workflow.concurrency.group, 'quality-${{ github.ref }}')
   assert.deepEqual(Object.keys(workflow.jobs), ['check'])
   const job = workflow.jobs.check
+  assert.deepEqual(job.strategy?.matrix?.node, [24, 26])
   assert.equal(job['runs-on'], 'ubuntu-24.04')
   assert.ok(job['timeout-minutes'] <= 30)
   const setupNode = stepsFor(job).find((step) =>
     step.uses?.startsWith('actions/setup-node@'),
   )
-  assert.equal(String(setupNode?.with?.['node-version']), '24')
+  assert.equal(setupNode?.with?.['node-version'], '${{ matrix.node }}')
   assert.equal(setupNode?.with?.cache, 'npm')
   assert.deepEqual(runCommands(job), ['npm ci', 'npm run check'])
 }

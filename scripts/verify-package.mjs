@@ -47,6 +47,7 @@ try {
       'npm',
       [
         'install',
+        '--engine-strict',
         '--ignore-scripts',
         '--no-audit',
         '--no-fund',

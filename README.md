@@ -19,8 +19,8 @@ everyone, including people who cannot use the gesture.
 npm install @nipe-solutions/react-pull-to-refresh
 ```
 
-Supports React 18.3 and React 19 with the matching `react-dom` peer. There are no
-additional runtime dependencies.
+Supports Node.js 24 and 26, and React 18.3 or React 19 with the matching
+`react-dom` peer. There are no additional runtime dependencies.
 
 ## Refresh a scrolling inbox
 
@@ -165,10 +165,13 @@ Keep the refresh button available and consult the [real-device QA checklist](doc
 
 ## Working on the package
 
-Requires Node 24 and npm 11.
+Use npm 11 with Node.js 24.15+ (24.x) or 26.x. CI runs `npm run check` on
+both majors. For repository installs with npm's `engine-strict` enabled, use
+Node.js 24 (`nvm use`). Two demo dependencies, `react-swipe-actions` and
+`react-spring-bottom-sheet`, declare Node.js 24 and trigger engine warnings on 26. They are only used by the demo website.
 
 ```bash
-npm install
+npm ci
 npm run check
 npm run test:e2e
 ```
