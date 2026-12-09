@@ -4,6 +4,14 @@ All notable changes follow Keep a Changelog.
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-09
+
+### Fixed
+
+- Update the demo dependencies so contributors can install the full repository with strict engine checks on Node.js 24 and 26.
+- Update React and React DOM together to keep the demo and browser tests on matching patch versions.
+- Update the locked lint and test dependencies to resolve npm audit findings in contributor installs.
+
 ## [1.0.1] - 2026-12-07
 
 ### Fixed

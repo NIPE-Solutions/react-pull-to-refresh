@@ -165,10 +165,9 @@ Keep the refresh button available and consult the [real-device QA checklist](doc
 
 ## Working on the package
 
-Use npm 11 with Node.js 24.15+ (24.x) or 26.x. CI runs `npm run check` on
-both majors. For repository installs with npm's `engine-strict` enabled, use
-Node.js 24 (`nvm use`). Two demo dependencies, `react-swipe-actions` and
-`react-spring-bottom-sheet`, declare Node.js 24 and trigger engine warnings on 26. They are only used by the demo website.
+Use npm 11 with Node.js 24.15+ (24.x) or 26.x. On both majors, CI installs
+the library and its demo dependencies with `npm ci --engine-strict` before
+running `npm run check`.
 
 ```bash
 npm ci
