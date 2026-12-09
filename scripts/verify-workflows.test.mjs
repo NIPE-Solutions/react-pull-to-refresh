@@ -309,7 +309,10 @@ function validateQualityWorkflow(workflow) {
   )
   assert.equal(setupNode?.with?.['node-version'], '${{ matrix.node }}')
   assert.equal(setupNode?.with?.cache, 'npm')
-  assert.deepEqual(runCommands(job), ['npm ci', 'npm run check'])
+  assert.deepEqual(runCommands(job), [
+    'npm ci --engine-strict',
+    'npm run check',
+  ])
 }
 
 function validateBrowserWorkflow(workflow) {
